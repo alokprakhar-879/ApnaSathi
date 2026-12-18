@@ -47,6 +47,12 @@ Open `http://localhost:3000` to explore:
 - **Volunteer Dashboard** (Online toggle, Rapido-style incoming request card, **20-volunteer concurrent race simulator**, Arrival OTP, bill receipt upload, earnings)
 - **Admin Panel** (Volunteer verification queue, zone pricing & commission configurator, reports, audit logs)
 
+### Deploy the Web PWA on Vercel
+1. Import this GitHub repository into Vercel.
+2. Set the **Root Directory** to `apps/web` and enable **Include source files outside of the Root Directory** so the shared `packages/core` workspace is available during the build.
+3. Use Node.js `22.x`. The Vercel configuration in `apps/web/vercel.json` installs dependencies from the monorepo root, builds the shared core package, then builds the Next.js app.
+4. No environment variables are required for the demo deployment. Add production service configuration in Vercel when connecting live APIs or authentication.
+
 ---
 
 ## Google Cloud Console & Amazon Cognito Setup

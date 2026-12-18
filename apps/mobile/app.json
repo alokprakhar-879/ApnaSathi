@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Apno Saath",
+    "slug": "apno-saath",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "apnosaath",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "com.apnosaath.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Used to find verified local volunteers near your elder pickup point.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Used while online as a volunteer to receive nearby elder help requests."
+      }
+    },
+    "android": {
+      "package": "com.apnosaath.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Apno Saath to share your location while online as a verified volunteer."
+        }
+      ]
+    ]
+  }
+}

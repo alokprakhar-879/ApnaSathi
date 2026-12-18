@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-test/
+.next/
+out/
+cdk.out/
+.expo/
+.env
+.env.local
+.env.*.local
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

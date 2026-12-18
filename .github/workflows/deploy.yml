@@ -1,0 +1,79 @@
+name: CD — Deploy Dev / Staging / Prod
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Target stage
+        required: true
+        type: choice
+        options: [dev, staging, prod]
+
+jobs:
+  deploy-dev:
+    if: github.ref == 'refs/heads/develop' || inputs.stage == 'dev'
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEV_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - run: npm ci
+      - run: npm run build --workspace=@apno-saath/core && npm run build --workspace=@apno-saath/api && npm run build --workspace=@apno-saath/infra
+      - run: npx --workspace=@apno-saath/infra cdk deploy ApnoSaath-dev -c stage=dev --require-approval never
+
+  deploy-staging:
+    if: github.ref == 'refs/heads/main' || inputs.stage == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_STAGING_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - run: npm ci
+      - run: npm run build --workspace=@apno-saath/core && npm run build --workspace=@apno-saath/api && npm run build --workspace=@apno-saath/infra
+      - run: npx --workspace=@apno-saath/infra cdk deploy ApnoSaath-staging -c stage=staging --require-approval never
+      - name: Seed Staging Data (Begusarai, Bihar)
+        run: node scripts/seed-staging.mjs
+
+  deploy-prod:
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main' || inputs.stage == 'prod'
+    runs-on: ubuntu-latest
+    environment: prod
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PROD_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - run: npm ci
+      - run: npm run build --workspace=@apno-saath/core && npm run build --workspace=@apno-saath/api && npm run build --workspace=@apno-saath/infra
+      - run: npx --workspace=@apno-saath/infra cdk deploy ApnoSaath-prod -c stage=prod --require-approval broadening

@@ -1,0 +1,24 @@
+{
+  "name": "apno-saath-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Apno Saath: Trusted Local Help for Elders — Production-grade platform",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "infra",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@apno-saath/core && npm run build --workspace=@apno-saath/api && npm run build --workspace=@apno-saath/infra && npm run build --workspace=@apno-saath/web",
+    "test": "npm run test --workspace=@apno-saath/core && npm run test --workspace=@apno-saath/api && npm run test --workspace=@apno-saath/infra",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev:web": "npm run dev --workspace=@apno-saath/web",
+    "cdk:synth": "npm run synth --workspace=@apno-saath/infra",
+    "loadtest": "node tests/load/dispatch-load-test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

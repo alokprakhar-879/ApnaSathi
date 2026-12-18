@@ -1,0 +1,16 @@
+{
+  "name": "Apno Saath — Trusted Local Help for Elders",
+  "short_name": "Apno Saath",
+  "description": "When children are far away, trusted help should be close.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF5",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

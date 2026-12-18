@@ -1,0 +1,20 @@
+version: 1
+applications:
+  - appRoot: apps/web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci --prefix ../..
+            - npm run build --workspace=@apno-saath/core
+        build:
+          commands:
+            - npm run build --workspace=@apno-saath/web
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - ../../node_modules/**/*
+          - .next/cache/**/*

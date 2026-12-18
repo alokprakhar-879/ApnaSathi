@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #fffbf5;
+  --surface: #ffffff;
+  --ink-strong: #0f172a;
+  --ink-muted: #475569;
+  --saffron: #c2410c;
+  --saffron-hover: #9a3412;
+  --trust-green: #15803d;
+}
+
+html,
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-strong);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+}
+
+/* High-visibility focus ring for WCAG 2.1 AA accessibility */
+*:focus-visible {
+  outline: 3px solid #ea580c;
+  outline-offset: 2px;
+}

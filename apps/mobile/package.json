@@ -1,0 +1,24 @@
+{
+  "name": "@apno-saath/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@apno-saath/core": "*",
+    "expo": "~53.0.0",
+    "expo-location": "~18.1.0",
+    "expo-notifications": "~0.31.0",
+    "react": "19.0.0",
+    "react-native": "0.79.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.0.10",
+    "typescript": "^5.8.2"
+  }
+}

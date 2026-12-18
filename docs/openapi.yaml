@@ -1,0 +1,278 @@
+openapi: 3.1.0
+info:
+  title: Apno Saath API
+  version: 1.0.0
+  description: |
+    Production REST API for Apno Saath ("When children are far away, trusted help should be close.").
+    All prices are represented in integer minor units (e.g., INR paise, USD cents).
+servers:
+  - url: https://api-dev.apnosaath.example.com
+    description: Development
+  - url: https://api-staging.apnosaath.example.com
+    description: Staging
+  - url: https://api.apnosaath.example.com
+    description: Production
+
+components:
+  securitySchemes:
+    CognitoJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - CognitoJwt: []
+
+paths:
+  /v1/health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+  /v1/config/emergency:
+    get:
+      summary: Country-specific emergency numbers (non-emergency disclaimer included)
+      security: []
+      parameters:
+        - name: country
+          in: query
+          schema:
+            type: string
+            default: IN
+      responses:
+        '200':
+          description: Emergency directory
+  /v1/config/zone:
+    get:
+      summary: Active zone pricing and dispatch rules
+      security: []
+      parameters:
+        - name: country
+          in: query
+          schema: { type: string, default: IN }
+        - name: zoneId
+          in: query
+          schema: { type: string, default: IN-BIHAR-BEGUSARAI }
+      responses:
+        '200':
+          description: Zone pricing configuration
+  /v1/bookings/estimate:
+    post:
+      summary: Compute upfront price breakdown in minor units
+      responses:
+        '200':
+          description: Price breakdown
+  /v1/bookings:
+    post:
+      summary: Create booking and broadcast simultaneously to nearby verified volunteers
+      responses:
+        '201':
+          description: Booking created & Wave 1 dispatched
+    get:
+      summary: List bookings for current client/family or volunteer
+      responses:
+        '200':
+          description: Bookings list
+  /v1/bookings/{id}:
+    get:
+      summary: Get booking detail (with consent-gated health projection for assigned volunteer)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Booking detail
+  /v1/bookings/{id}/accept:
+    post:
+      summary: Atomic first-accept lock for volunteer (returns 409 ALREADY_TAKEN to contenders)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Volunteer assigned
+        '409':
+          description: Already taken by another volunteer
+  /v1/bookings/{id}/status:
+    post:
+      summary: Volunteer updates travel status (ON_THE_WAY | ARRIVED)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Status updated
+  /v1/bookings/{id}/verify-otp:
+    post:
+      summary: Volunteer verifies 4-digit arrival OTP to start visit timer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Visit IN_PROGRESS
+        '400':
+          description: Invalid OTP
+  /v1/bookings/{id}/complete:
+    post:
+      summary: Complete visit, attach actual bill receipts, compute final minor-unit invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Visit completed
+  /v1/bookings/{id}/cancel:
+    post:
+      summary: Cancel booking; volunteer cancellations automatically re-dispatch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Cancelled or re-dispatched
+  /v1/bookings/{id}/masked-call:
+    post:
+      summary: Create masked voice proxy session without revealing phone numbers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Masked call session created
+  /v1/bookings/{id}/rate:
+    post:
+      summary: Rate volunteer and optionally add to favourites
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Rating recorded
+  /v1/bookings/{id}/report:
+    post:
+      summary: Report a safety, billing, or misconduct problem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '201':
+          description: Report created
+  /v1/payments/intent:
+    post:
+      summary: Create Razorpay/Stripe payment order or record cash payment
+      responses:
+        '201':
+          description: Payment order or cash record created
+  /v1/volunteers/onboard:
+    post:
+      summary: Submit volunteer KYC, age 18+, ID upload keys, and local referral
+      responses:
+        '201':
+          description: Submitted to PENDING verification queue
+        '409':
+          description: Duplicate government ID / referral detected
+  /v1/volunteers/availability:
+    put:
+      summary: Toggle volunteer online/offline and update geohash5 coordinates
+      responses:
+        '200':
+          description: Availability updated
+  /v1/volunteers/earnings:
+    get:
+      summary: Volunteer per-booking earnings and payout summary
+      responses:
+        '200':
+          description: Earnings summary
+  /v1/elders/{elderId}/health-profile:
+    get:
+      summary: Read optional elder Health & Needs profile
+      parameters:
+        - name: elderId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Health profile
+    put:
+      summary: Create or update consent-gated Health & Needs profile
+      parameters:
+        - name: elderId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Saved
+    delete:
+      summary: Permanently delete elder Health & Needs profile
+      parameters:
+        - name: elderId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Deleted
+  /v1/privacy/export:
+    get:
+      summary: DPDP Act 2023 / GDPR personal data JSON export
+      responses:
+        '200':
+          description: Export bundle
+  /v1/privacy/delete:
+    post:
+      summary: DPDP Act 2023 / GDPR data erasure & booking PII redaction
+      responses:
+        '200':
+          description: User PII redacted and erased
+  /v1/admin/volunteers/pending:
+    get:
+      summary: List pending volunteer verification queue (admin only)
+      responses:
+        '200':
+          description: Pending volunteers
+  /v1/admin/volunteers/{id}/verify:
+    post:
+      summary: Approve, reject, or suspend a volunteer (writes immutable audit log)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Status updated
+  /v1/admin/bookings/live:
+    get:
+      summary: Live operational snapshot of searching, active, and escalated bookings
+      responses:
+        '200':
+          description: Live bookings board
+  /v1/admin/audit-logs:
+    get:
+      summary: Query immutable audit trail by YYYY-MM
+      responses:
+        '200':
+          description: Audit log entries

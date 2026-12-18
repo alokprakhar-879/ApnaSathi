@@ -1,0 +1,20 @@
+{
+  "name": "@apno-saath/infra",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "synth": "npm run build && npx cdk synth",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/infra.test.js"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.186.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.186.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
